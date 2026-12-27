@@ -30,8 +30,10 @@ const app = express();
 // Respect X-Forwarded-* headers from hosting proxies (correct https upload URLs)
 app.set("trust proxy", 1);
 
-// Middleware to handle CORS (CLIENT_URL is an optional comma-separated allow-list)
-const allowedOrigins = (process.env.CLIENT_URL || "")
+// Middleware to handle CORS (CLIENT_URL is an optional comma-separated allow-list).
+// On Render, where this server also serves the frontend, the service's own address is the default,
+// so other sites cannot call the API from a browser.
+const allowedOrigins = (process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || "")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
