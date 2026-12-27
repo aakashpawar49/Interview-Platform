@@ -1,0 +1,30 @@
+# Render Blueprint for the API (backend/). In Render: New > Blueprint > pick this repository.
+# The frontend is deployed separately on Vercel from frontend/interview-prep-ai.
+services:
+  - type: web
+    name: interview-prep-ai-api
+    runtime: node
+    # Closest Render region to India
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      # MongoDB Atlas connection string; allow 0.0.0.0/0 under Atlas > Network Access, Render has no fixed IP on the free plan
+      - key: MONGO_URI
+        sync: false
+      # Render generates a random secret on first deploy
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      # The deployed frontend's origin (no trailing slash); several origins separated by commas
+      - key: CLIENT_URL
+        sync: false
