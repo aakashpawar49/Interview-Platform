@@ -1,0 +1,29 @@
+# Render Blueprint: one web service runs the API and serves the built frontend from the same address.
+# In Render: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: interview-prep-ai
+    runtime: node
+    # Closest Render region to India
+    region: singapore
+    plan: free
+    # Render builds with NODE_ENV=production, which would skip Vite (a dev dependency) without --include=dev
+    buildCommand: npm ci --prefix backend && npm ci --include=dev --prefix frontend/interview-prep-ai && npm run build --prefix frontend/interview-prep-ai
+    startCommand: node backend/server.js
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      # MongoDB Atlas connection string; allow 0.0.0.0/0 under Atlas > Network Access, the free plan has no fixed address
+      - key: MONGO_URI
+        sync: false
+      # Render generates a random secret on first deploy
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      # VITE_API_BASE_URL is left unset on purpose: the built frontend then calls the address it was served from.
+      # CLIENT_URL is not needed either: CORS defaults to this service's own address (RENDER_EXTERNAL_URL).
